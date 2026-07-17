@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thai Macros - Calorie & Macro Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F5F7FA;
+      --card: #FFFFFF;
+      --text: #1A1D23;
+      --text-secondary: #6B7280;
+      --accent: #10B981;
+      --accent-light: #D1FAE5;
+      --danger: #EF4444;
+      --danger-light: #FEE2E2;
+      --warning: #F59E0B;
+      --warning-light: #FEF3C7;
+      --blue: #3B82F6;
+      --blue-light: #DBEAFE;
+      --border: #E5E7EB;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      text-align: center;
+      padding: 24px 0 20px;
+    }
+    
+    .header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    
+    .header .subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    
+    .summary-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+      border: 1px solid var(--border);
+    }
+    
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    
+    .total-cals {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+    }
+    
+    .total-cals span {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+    
+    .clear-btn {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .clear-btn:hover { background: #FECACA; }
+    
+    .macros-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    
+    .macro-pill {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+      transition: transform 0.15s;
+    }
+    
+    .macro-pill .value {
+      font-size: 20px;
+      font-weight: 700;
+      display: block;
+    }
+    
+    .macro-pill .label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+    
+    .macro-pill.protein .value { color: var(--accent); }
+    .macro-pill.carbs .value { color: var(--blue); }
+    .macro-pill.fat .value { color: var(--warning); }
+    .macro-pill.sugar .value { color: var(--danger); }
+    
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    
+    .tabs::-webkit-scrollbar { display: none; }
+    
+    .tab {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    
+    .tab.active {
+      background: var(--text);
+      color: white;
+      border-color: var(--text);
+    }
+    
+    .tab:hover:not(.active) {
+      border-color: var(--text-secondary);
+      color: var(--text);
+    }
+    
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    
+    .food-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    
+    .food-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border-color: #D1D5DB;
+    }
+    
+    .food-card:active { transform: translateY(0); }
+    
+    .food-card .emoji {
+      font-size: 28px;
+      margin-bottom: 6px;
+      display: block;
+    }
+    
+    .food-card .name {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    
+    .food-card .cals {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    
+    .food-card .cals span {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    
+    .food-card .mini-macros {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    
+    .food-card .badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--accent);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    .food-card.has-items .badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+    
+    .cart-section {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    
+    .cart-section h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .cart-empty {
+      text-align: center;
+      padding: 24px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+    
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .cart-item:last-child { border-bottom: none; }
+    
+    .cart-item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .cart-item-emoji {
+      font-size: 22px;
+    }
+    
+    .cart-item-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    
+    .cart-item-cals {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      color: var(--text);
+    }
+    
+    .qty-btn:hover { background: var(--border); }
+    
+    .qty-value {
+      font-size: 14px;
+      font-weight: 700;
+      min-width: 20px;
+      text-align: center;
+    }
+    
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--text);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 100;
+      white-space: nowrap;
+    }
+    
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    
+    .footer-note {
+      text-align: center;
+      padding: 20px 0 40px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🍱 Thai Macros</h1>
+      <p class="subtitle">7-Eleven & Street Food Calorie Tracker</p>
+    </div>
+    
+    <div class="summary-card">
+      <div class="summary-top">
+        <div>
+          <div class="total-cals" id="totalCals">0<span>kcal</span></div>
+        </div>
+        <button class="clear-btn" onclick="clearAll()">Clear All</button>
+      </div>
+      <div class="macros-row">
+        <div class="macro-pill protein">
+          <span class="value" id="totalProtein">0g</span>
+          <span class="label">Protein</span>
+        </div>
+        <div class="macro-pill carbs">
+          <span class="value" id="totalCarbs">0g</span>
+          <span class="label">Carbs</span>
+        </div>
+        <div class="macro-pill fat">
+          <span class="value" id="totalFat">0g</span>
+          <span class="label">Fat</span>
+        </div>
+      </div>
+      <div class="macros-row" style="margin-top:10px;">
+        <div class="macro-pill sugar" style="grid-column: span 3;">
+          <span class="value" id="totalSugar">0g</span>
+          <span class="label">Sugar</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="tabs" id="tabs"></div>
+    <div class="food-grid" id="foodGrid"></div>
+    
+    <div class="cart-section">
+      <h3>🛒 Your Plate</h3>
+      <div id="cartItems">
+        <div class="cart-empty">Tap items above to add them</div>
+      </div>
+    </div>
+    
+    <div class="footer-note">
+      Estimates based on typical Thai serving sizes.<br>
+      Values may vary by vendor and portion.
+    </div>
+  </div>
+  
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const categories = [
+      { id: '7eleven', label: '🏪 7-Eleven' },
+      { id: 'street', label: '🍜 Street Food' },
+      { id: 'drinks', label: '🧋 Drinks' },
+      { id: 'dessert', label: '🍡 Desserts' }
+    ];
+    
+    const foodDB = {
+      '7eleven': [
+        { id: 'hamcheese', name: 'Ham & Cheese Toastie', emoji: '🥪', cals: 320, protein: 14, carbs: 35, fat: 14, sugar: 4 },
+        { id: 'tuna', name: 'Tuna Sandwich', emoji: '🐟', cals: 280, protein: 16, carbs: 30, fat: 11, sugar: 3 },
+        { id: 'croissant', name: 'Butter Croissant', emoji: '🥐', cals: 380, protein: 6, carbs: 42, fat: 20, sugar: 8 },
+        { id: 'porkbun', name: 'Steamed Pork Bun', emoji: '🥟', cals: 260, protein: 10, carbs: 38, fat: 7, sugar: 6 },
+        { id: 'chickenwing', name: 'Fried Chicken Wing', emoji: '🍗', cals: 210, protein: 18, carbs: 8, fat: 12, sugar: 1 },
+        { id: 'hotdog', name: 'Thai Hot Dog on Stick', emoji: '🌭', cals: 240, protein: 9, carbs: 18, fat: 15, sugar: 3 },
+        { id: 'onigiri', name: 'Salmon Onigiri', emoji: '🍙', cals: 190, protein: 7, carbs: 32, fat: 4, sugar: 1 },
+        { id: 'spaghetti', name: 'Instant Spaghetti Cup', emoji: '🍝', cals: 340, protein: 12, carbs: 48, fat: 10, sugar: 5 },
+      ],
+      'street': [
+        { id: 'krapao', name: 'Kra Pao Moo Saap', emoji: '🌶️', cals: 550, protein: 28, carbs: 42, fat: 30, sugar: 3 },
+        { id: 'padsee', name: 'Pad See Ew', emoji: '🍜', cals: 620, protein: 22, carbs: 78, fat: 22, sugar: 6 },
+        { id: 'padthai', name: 'Pad Thai', emoji: '🍤', cals: 580, protein: 20, carbs: 72, fat: 24, sugar: 12 },
+        { id: 'somtam', name: 'Som Tam Thai', emoji: '🥗', cals: 180, protein: 6, carbs: 28, fat: 6, sugar: 18 },
+        { id: 'mookrata', name: 'Moo Krata (Pork)', emoji: '🥓', cals: 680, protein: 35, carbs: 12, fat: 52, sugar: 2 },
+        { id: 'khaomok', name: 'Khao Mok Gai', emoji: '🍛', cals: 520, protein: 26, carbs: 58, fat: 18, sugar: 4 },
+        { id: 'tomkha', name: 'Tom Kha Gai', emoji: '🥥', cals: 320, protein: 18, carbs: 10, fat: 24, sugar: 3 },
+        { id: 'larb', name: 'Larb Moo', emoji: '🥩', cals: 280, protein: 24, carbs: 8, fat: 18, sugar: 2 },
+      ],
+      'drinks': [
+        { id: 'chayen', name: 'Cha Yen (Sweet Milk)', emoji: '🧋', cals: 280, protein: 4, carbs: 48, fat: 8, sugar: 42 },
+        { id: 'thaitea', name: 'Thai Iced Tea', emoji: '🍵', cals: 240, protein: 3, carbs: 42, fat: 6, sugar: 38 },
+        { id: 'coconut', name: 'Fresh Coconut Water', emoji: '🥥', cals: 60, protein: 1, carbs: 15, fat: 0, sugar: 12 },
+        { id: 'lemongrass', name: 'Lemongrass Juice', emoji: '🌿', cals: 120, protein: 0, carbs: 30, fat: 0, sugar: 28 },
+        { id: 'americano', name: 'Iced Americano', emoji: '☕', cals: 10, protein: 0, carbs: 2, fat: 0, sugar: 0 },
+        { id: 'milktea', name: 'Brown Sugar Milk Tea', emoji: '🧋', cals: 420, protein: 6, carbs: 68, fat: 12, sugar: 56 },
+        { id: 'redbull', name: 'Thai Red Bull', emoji: '🐂', cals: 110, protein: 0, carbs: 27, fat: 0, sugar: 26 },
+        { id: 'oishi', name: 'Oishi Green Tea', emoji: '🍃', cals: 80, protein: 0, carbs: 20, fat: 0, sugar: 18 },
+      ],
+      'dessert': [
+        { id: 'mango', name: 'Mango Sticky Rice', emoji: '🥭', cals: 380, protein: 4, carbs: 72, fat: 10, sugar: 38 },
+        { id: 'takoyaki', name: 'Thai Pancake (Khanom)', emoji: '🥞', cals: 220, protein: 4, carbs: 38, fat: 6, sugar: 18 },
+        { id: 'coconutice', name: 'Coconut Ice Cream', emoji: '🍨', cals: 260, protein: 3, carbs: 32, fat: 14, sugar: 26 },
+        { id: 'roti', name: 'Roti with Condensed Milk', emoji: '🥞', cals: 420, protein: 8, carbs: 58, fat: 16, sugar: 32 },
+        { id: 'tubtim', name: 'Tub Tim Krob', emoji: '💎', cals: 180, protein: 2, carbs: 42, fat: 2, sugar: 36 },
+        { id: 'kanomkrok', name: 'Kanom Krok', emoji: '🥥', cals: 160, protein: 2, carbs: 24, fat: 6, sugar: 10 },
+      ]
+    };
+    
+    let activeCategory = '7eleven';
+    let cart = {};
+    
+    function renderTabs() {
+      const tabsEl = document.getElementById('tabs');
+      tabsEl.innerHTML = categories.map(cat => `
+        <button class="tab ${cat.id === activeCategory ? 'active' : ''}" 
+                onclick="switchTab('${cat.id}')">${cat.label}</button>
+      `).join('');
+    }
+    
+    function renderFoodGrid() {
+      const grid = document.getElementById('foodGrid');
+      const items = foodDB[activeCategory] || [];
+      
+      grid.innerHTML = items.map(item => {
+        const qty = cart[item.id] || 0;
+        return `
+          <div class="food-card ${qty > 0 ? 'has-items' : ''}" onclick="addToCart('${item.id}')">
+            <div class="badge">${qty}</div>
+            <span class="emoji">${item.emoji}</span>
+            <div class="name">${item.name}</div>
+            <div class="cals">${item.cals}<span> kcal</span></div>
+            <div class="mini-macros">
+              <span>P ${item.protein}g</span>
+              <span>C ${item.carbs}g</span>
+              <span>F ${item.fat}g</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    function renderCart() {
+      const cartEl = document.getElementById('cartItems');
+      const allItems = Object.values(foodDB).flat();
+      const selected = Object.entries(cart).filter(([_, qty]) => qty > 0);
+      
+      if (selected.length === 0) {
+        cartEl.innerHTML = '<div class="cart-empty">Tap items above to add them</div>';
+        return;
+      }
+      
+      cartEl.innerHTML = selected.map(([id, qty]) => {
+        const item = allItems.find(i => i.id === id);
+        if (!item) return '';
+        return `
+          <div class="cart-item">
+            <div class="cart-item-info">
+              <span class="cart-item-emoji">${item.emoji}</span>
+              <div>
+                <div class="cart-item-name">${item.name}</div>
+                <div class="cart-item-cals">${item.cals * qty} kcal</div>
+              </div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="event.stopPropagation(); updateQty('${id}', -1)">−</button>
+              <span class="qty-value">${qty}</span>
+              <button class="qty-btn" onclick="event.stopPropagation(); updateQty('${id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    function renderSummary() {
+      const allItems = Object.values(foodDB).flat();
+      let totalCals = 0, totalProtein = 0, totalCarbs = 0, totalFat = 0, totalSugar = 0;
+      
+      Object.entries(cart).forEach(([id, qty]) => {
+        const item = allItems.find(i => i.id === id);
+        if (item) {
+          totalCals += item.cals * qty;
+          totalProtein += item.protein * qty;
+          totalCarbs += item.carbs * qty;
+          totalFat += item.fat * qty;
+          totalSugar += item.sugar * qty;
+        }
+      });
+      
+      document.getElementById('totalCals').innerHTML = `${totalCals}<span>kcal</span>`;
+      document.getElementById('totalProtein').textContent = `${totalProtein}g`;
+      document.getElementById('totalCarbs').textContent = `${totalCarbs}g`;
+      document.getElementById('totalFat').textContent = `${totalFat}g`;
+      document.getElementById('totalSugar').textContent = `${totalSugar}g`;
+    }
+    
+    function switchTab(catId) {
+      activeCategory = catId;
+      renderTabs();
+      renderFoodGrid();
+    }
+    
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      renderFoodGrid();
+      renderCart();
+      renderSummary();
+      
+      const allItems = Object.values(foodDB).flat();
+      const item = allItems.find(i => i.id === id);
+      showToast(`+1 ${item.name}`);
+    }
+    
+    function updateQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderFoodGrid();
+      renderCart();
+      renderSummary();
+    }
+    
+    function clearAll() {
+      cart = {};
+      renderFoodGrid();
+      renderCart();
+      renderSummary();
+      showToast('Cleared everything');
+    }
+    
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+    
+    renderTabs();
+    renderFoodGrid();
+    renderCart();
+    renderSummary();
+  </script>
+</body>
+</html>
